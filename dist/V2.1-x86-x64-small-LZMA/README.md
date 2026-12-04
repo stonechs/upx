@@ -2,6 +2,13 @@
 
 V2.1 carries the x86 DEC10 and x64 DEC20 micro-LZMA decoder paths. Both Windows release executables report the `V2.1` suffix, target PE x86/x64 only, use static libgcc/libstdc++, disable ASLR/base relocations for the UPX host executable, and are self-compressed with `--small --lzma`.
 
+## Stub size compared with upstream
+
+- The x86 DEC10 LZMA decoder body in the stub is 547 bytes, versus 2,878 bytes in upstream baseline `932ea7f4`: **2,331 bytes smaller (about 2.3 KB)**.
+- The x64 DEC20 decoder body is 496 bytes. The complete AMD64 Win64 stub image is 10,553 bytes, versus 14,679 bytes in the same baseline: **4,126 bytes smaller (about 4.0 KB)**.
+
+These figures compare the decoder body for x86 and the complete stub image for x64; the byte counts use different scopes.
+
 | Asset | Host architecture | Packed size |
 |---|---:|---:|
 | `upx-x86.exe` | x86 | 493,568 bytes |

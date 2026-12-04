@@ -44,6 +44,19 @@ UPX may be distributed and used freely, even with commercial applications.
 See the UPX License Agreements for details.
 
 
+UPX V2.1 FORK RELEASE
+=====================
+
+This fork's V2.1 Windows PE small-LZMA build reduces the LZMA decoder code
+inside the stub. The x86 DEC10 decoder body is 547 bytes, down from 2,878
+bytes in upstream baseline 932ea7f4 — a saving of 2,331 bytes (about 2.3 KB).
+The x64 DEC20 decoder body is 496 bytes; the complete AMD64 Win64 stub image
+is 10,553 bytes, down from 14,679 bytes in that baseline — about 4.0 KB smaller.
+
+The x86 and x64 release executables and verification details are available at
+https://github.com/stonechs/upx/releases/tag/v2.1-x86-x64-small-lzma
+
+
 SECURITY CONTEXT
 ================
 
