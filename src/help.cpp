@@ -482,11 +482,12 @@ void show_version(bool one_line) {
     const char *v;
 
 #if defined(UPX_VERSION_GIT_DESCRIBE)
-    fprintf(f, "upx %s\n", UPX_VERSION_GIT_DESCRIBE);
+    fprintf(f, "upx %s%s\n", UPX_VERSION_GIT_DESCRIBE, UPX_VERSION_SUFFIX);
 #elif defined(UPX_VERSION_GITREV)
-    fprintf(f, "upx %s\n", UPX_VERSION_STRING "-git-" UPX_VERSION_GITREV);
+    fprintf(f, "upx %s%s\n", UPX_VERSION_STRING "-git-" UPX_VERSION_GITREV,
+            UPX_VERSION_SUFFIX);
 #else
-    fprintf(f, "upx %s\n", UPX_VERSION_STRING);
+    fprintf(f, "upx %s%s\n", UPX_VERSION_STRING, UPX_VERSION_SUFFIX);
 #endif
     if (one_line)
         return;
@@ -566,7 +567,8 @@ void show_sysinfo(const char *options_var) {
         con_fprintf(f, "UPX version: ");
         fflush(f);
         show_version(true);
-        con_fprintf(f, "UPX version internal: 0x%06x %s\n", UPX_VERSION_HEX, UPX_VERSION_STRING);
+        con_fprintf(f, "UPX version internal: 0x%06x %s%s\n", UPX_VERSION_HEX,
+                    UPX_VERSION_STRING, UPX_VERSION_SUFFIX);
     }
     fflush(stdout);
 
