@@ -61,6 +61,34 @@ def strip_with_dump(dump_fn, eh, idata):
     return eh, idata
 
 
+def add_missing_section_symbols(dump_fn):
+    """Restore section-anchor symbols dropped by newer objcopy versions."""
+    lines = open(dump_fn, "rb").read().decode().splitlines()
+    psections = next(i for i, line in enumerate(lines) if "Sections:" in line)
+    psymbols = next(i for i, line in enumerate(lines) if "SYMBOL TABLE:" in line)
+    prelocs = next((i for i, line in enumerate(lines) if "RELOCATION RECORDS FOR " in line), len(lines))
+
+    sections = []
+    for line in lines[psections + 2 : psymbols]:
+        fields = re.sub(r"\s+", " ", line.strip()).split(" ")
+        if len(fields) >= 8 and fields[7].startswith("CONTENTS"):
+            sections.append(fields[1])
+
+    symbols = set()
+    for line in lines[psymbols + 1 : prelocs]:
+        fields = re.sub(r"\s+", " ", line.strip()).split(" ")
+        if len(fields) >= 4:
+            symbols.add(fields[-1])
+
+    missing = [name for name in sections if name not in symbols]
+    if missing:
+        lines[psymbols + 1 : psymbols + 1] = [
+            "00000000 l    d  {0} 0 {0}".format(name) for name in missing
+        ]
+        with open(dump_fn, "wb") as fp:
+            fp.write(("\n".join(lines) + "\n").encode())
+
+
 # /***********************************************************************
 # // FIXME - this is only a first stub version
 # ************************************************************************/
@@ -146,7 +174,12 @@ def do_file(fn):
         # ELF32 LE
         eh, idata = idata[:52], idata[52:]
         e_shnum, e_shstrndx = struct.unpack("<HH", eh[48:52])
-        assert e_shstrndx + 3 == e_shnum
+        if re.search(r"^i386-win32", os.path.basename(fn)):
+            # Newer ELF writers place .shstrtab last instead of before the
+            # final symbol/string table records expected by the old toolchain.
+            assert e_shstrndx + 1 == e_shnum or e_shstrndx + 3 == e_shnum
+        else:
+            assert e_shstrndx + 3 == e_shnum
         ##eh = eh[:48] + struct.pack("<HH", e_shnum - 3, e_shstrndx)
     elif idata[4:7] == "\x01\x02\x01".encode():
         # ELF32 BE
@@ -170,6 +203,8 @@ def do_file(fn):
     pos = idata.find("\0.symtab\0.strtab\0.shstrtab\0".encode())
     if opts.with_dump:
         eh, odata = strip_with_dump(opts.with_dump, eh, idata)
+        if re.search(r"^(amd64-win64|i386-win32)", os.path.basename(fn)):
+            add_missing_section_symbols(opts.with_dump)
         # Other compilers can intermix the contents of .rela sections
         # with PROGBITS sections.  This happens on powerpc64le and arm64.
         # The general solution probably requires a C++ program
@@ -179,6 +214,9 @@ def do_file(fn):
         elif re.search(r"^arm64-", os.path.basename(fn)):
             assert pos >= len(odata), ("unexpected strip_with_dump", pos, len(odata))
         elif re.search(r"^riscv", os.path.basename(fn)):
+            assert pos >= len(odata), ("unexpected strip_with_dump", pos, len(odata))
+        elif re.search(r"^(amd64-win64|i386-win32)", os.path.basename(fn)):
+            # Newer ELF linkers may leave a gap before the symbol tables.
             assert pos >= len(odata), ("unexpected strip_with_dump", pos, len(odata))
         else:
             assert pos == len(odata), ("unexpected strip_with_dump", pos, len(odata))

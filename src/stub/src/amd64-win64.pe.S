@@ -223,6 +223,7 @@ section         LZMA_HEAD
 
 .att_syntax
 #define NO_RED_ZONE
+#define UPX_MICRO_LZMA_DEC20
 #include "arch/amd64/regs.h"
 #include "arch/amd64/lzma_d.S"
 

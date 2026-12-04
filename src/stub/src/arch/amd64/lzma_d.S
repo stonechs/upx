@@ -70,7 +70,11 @@ section LZMA_ELF00
         andb $7,%al  // al= pos_bits
         shrb $3,%cl  // cl= lit_context_bits + lit_pos_bits
 
+#ifdef UPX_MICRO_LZMA_DEC20
+#define LZMA_BASE_SIZE 2048
+#else
 #define LZMA_BASE_SIZE 1846
+#endif
 #define LZMA_LIT_SIZE   768
 #define szSizeT 4
 
@@ -100,6 +104,18 @@ section LZMA_ELF00
         push $0x5A  // return address slot (dummy CALL) [value easy to debug]
 #endif // WINDOWS_BACK
 
+#ifdef UPX_MICRO_LZMA_DEC20
+        // The micro decoder consumes the raw range stream and uses the same
+        // stack allocation, with its probability table beginning at rbx + 12.
+        // Preserve the known output size as an exclusive end pointer; the
+        // micro decoder has no LZMA end-marker support.
+        movl %arg6l,%r11d
+        movq %arg5,%r9
+        addq %r9,%r11
+        movq %arg2,%r8
+        leaq 2*szSizeT + 4(%rbx),%r10
+#endif
+
 #ifndef NO_RED_ZONE
 
 section LZMA_DEC10
@@ -111,11 +127,20 @@ section LZMA_DEC20
 #else
 
 section LZMA_DEC20
+#ifdef UPX_MICRO_LZMA_DEC20
+#include "lzma_d_micro.S"
+#else
 #include "lzma_d_cn.S"
+#endif
 
 #endif
 
 section LZMA_DEC30
+#ifdef UPX_MICRO_LZMA_DEC20
+        movq %r8,%rsi
+        movq %r9,%rdi
+        leave
+#else
         movq -1*NBPW(%rbp),%rsi  // MATCH_70  src [after header]
 #ifdef WINDOWS_BACK
         movq  2*NBPW(%rbp),%rdi  // dst  (actually an un-checked bug)
@@ -125,6 +150,7 @@ section LZMA_DEC30
         movl szSizeT(%rbx),%ecx; addq %rcx,%rsi  //  inSizeProcessed
         movl        (%rbx),%edx; addq %rdx,%rdi  // outSizeProcessed
         leave  //  %rsp = %rbp;  %rbp = * %rsp ++;  "enter" is in LZMA_ELF00
+#endif
 
 #ifdef WINDOWS_BACK  //{  Must match stub/amd64-win64.pe.h of upx-v4.2.4.
     // amd64-win64.pe.S has unconditional "#define NO_METHOD_CHECK"
