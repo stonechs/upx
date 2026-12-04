@@ -156,8 +156,8 @@ static bool prepare_result(lzma_compress_result_t *res, unsigned src_len, int me
         }
     }
 
-    // The experimental AMD64 Win64 micro-LZMA stub is specialized for the
-    // default property tuple; keep its encoder output in that subset.
+    // The experimental x86 and AMD64 Win64 micro-LZMA stubs require the
+    // default property tuple; keep the encoder output in that subset.
     res->pos_bits = 2;
     res->lit_pos_bits = 0;
     res->lit_context_bits = 3;
