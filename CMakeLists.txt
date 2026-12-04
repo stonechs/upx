@@ -62,6 +62,8 @@ endif()
 # IMPORTANT NOTE: self-pack test can only work if the host executable format is supported by UPX!
 option(UPX_CONFIG_DISABLE_SELF_PACK_TEST   "Do not test packing UPX with itself." OFF)
 option(UPX_CONFIG_DISABLE_EXHAUSTIVE_TESTS "Do not run exhaustive tests."         OFF)
+option(UPX_CONFIG_DISABLE_DOCTEST "Do not compile the built-in doctest test runner." OFF)
+option(UPX_CONFIG_ONLY_PE_X86_X64 "Only support Windows PE targets x86 and x64." OFF)
 
 #***********************************************************************
 # init
@@ -404,6 +406,12 @@ endif() # UPX_CONFIG_DISABLE_ZSTD
 set(t upx)
 target_include_directories(${t} PRIVATE vendor)
 target_compile_definitions(${t} PRIVATE $<$<CONFIG:Debug>:DEBUG=1>)
+if(UPX_CONFIG_DISABLE_DOCTEST)
+    target_compile_definitions(${t} PRIVATE DOCTEST_CONFIG_DISABLE=1)
+endif()
+if(UPX_CONFIG_ONLY_PE_X86_X64)
+    target_compile_definitions(${t} PRIVATE UPX_CONFIG_ONLY_PE_X86_X64=1)
+endif()
 if(GITREV_SHORT)
     target_compile_definitions(${t} PRIVATE UPX_VERSION_GITREV="${GITREV_SHORT}${GITREV_PLUS}")
     if(GIT_DESCRIBE)

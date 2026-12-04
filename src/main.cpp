@@ -1209,6 +1209,7 @@ int upx_main(int argc, char *argv[]) may_throw {
     opt->reset();
 
     upx_compiler_sanity_check();
+#if !defined(DOCTEST_CONFIG_DISABLE)
     const int dt_res = upx_doctest_check(argc, argv);
     if (dt_res != 0) {
         if (dt_res == 2)
@@ -1218,6 +1219,7 @@ int upx_main(int argc, char *argv[]) may_throw {
         e_exit(EXIT_INIT);
     }
     opt->reset();
+#endif
 
 #if (ACC_OS_CYGWIN || ACC_OS_DOS16 || ACC_OS_DOS32 || ACC_OS_EMX || ACC_OS_TOS || ACC_OS_WIN16 ||  \
      ACC_OS_WIN32 || ACC_OS_WIN64)

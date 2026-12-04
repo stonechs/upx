@@ -166,6 +166,10 @@ PackerBase *PackMaster::visitAllPackers(visit_func_t func, InputFile *f, const O
     // .exe
     //
     if (!o->dos_exe.force_stub) {
+#if defined(UPX_CONFIG_ONLY_PE_X86_X64)
+        VISIT(PackW64PeAmd64);
+        VISIT(PackW32PeI386);
+#else
         // dos32
         VISIT(PackDjgpp2);
         VISIT(PackTmt);
@@ -176,7 +180,9 @@ PackerBase *PackMaster::visitAllPackers(visit_func_t func, InputFile *f, const O
         VISIT(PackW64PeAmd64);
         VISIT(PackW32PeI386);
         VISIT(PackWinCeArm);
+#endif
     }
+#if !defined(UPX_CONFIG_ONLY_PE_X86_X64)
     VISIT(PackExe); // dos/exe
 
     //
@@ -245,6 +251,7 @@ PackerBase *PackMaster::visitAllPackers(visit_func_t func, InputFile *f, const O
     VISIT(PackSys);   // dos/sys
     VISIT(PackCom);   // dos/com
     VISIT(PackCpm86); // cpm86/cmd
+#endif
 
     return nullptr;
 #undef VISIT
